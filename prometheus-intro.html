@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus - Event Intro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#f4efe2}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;background:#07060d}
+.sc{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
+.sc.on{opacity:1;visibility:visible;transition:opacity 1.2s ease}
+.sc svg.art{position:absolute;inset:0;width:100%;height:100%}
+.imp{font-family:Impact,"Arial Black",Haettenschweiler,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+/* captions */
+.cap{position:absolute;left:0;right:0;text-align:center;padding:0 90px;text-shadow:0 3px 0 #000,0 0 24px rgba(0,0,0,.8)}
+.cap.top{top:46px}.cap.bot{bottom:52px}
+.cap .l{display:block;opacity:0;transform:translateY(14px);font-size:40px;line-height:1.25;font-weight:700}
+.cap .l.big{font-size:56px}
+.cap .gold{color:#ffb83d}.cap .cy{color:#35c9d8}.cap .pu{color:#b8aaff}
+.sc.on .cap .l{animation:rise 1s ease forwards;animation-delay:var(--d,.6s)}
+@keyframes rise{to{opacity:1;transform:none}}
+/* shared flame / ember anim */
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.93,1.1) skewX(-3deg)}100%{transform:scale(1.06,.94) skewX(3deg)}}
+.glow{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.07)}}
+.tw{animation:tw 3s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.em{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#ff9f43;box-shadow:0 0 10px 3px rgba(255,159,67,.7);opacity:0;animation:emup var(--t,6s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes emup{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-720px)}}
+/* scene 1 */
+#s1 .cap{top:50%;transform:translateY(-50%)}
+/* scene 2: wolf lunge */
+.lunge{animation:lunge 1.2s ease-in-out infinite alternate}
+@keyframes lunge{from{transform:translateX(0)}to{transform:translateX(-46px)}}
+.snarl{transform-box:fill-box;transform-origin:0 50%;animation:snarl .6s ease-in-out infinite alternate}
+@keyframes snarl{from{transform:rotate(0)}to{transform:rotate(-9deg)}}
+.eye{animation:eyes 1.6s ease-in-out infinite}
+@keyframes eyes{50%{opacity:.5}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 1.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+/* scene 3 */
+.spark{opacity:0;animation:spark 3.2s ease-in infinite;animation-delay:var(--d,0s)}
+@keyframes spark{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx,500px),var(--dy,380px))}}
+.pop{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0)}
+.sc.on .pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,3s)}
+@keyframes pop{to{transform:scale(1)}}
+.bob{animation:bob 2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.jump{animation:jump .7s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes jump{50%{transform:translateY(-9px)}}
+/* scene 4 */
+.bar4{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.sc.on .bar4{animation:grow 1.6s cubic-bezier(.2,.8,.3,1) forwards;animation-delay:var(--d,1s)}
+@keyframes grow{to{transform:scaleY(1)}}
+.win{animation:tw 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bin{position:absolute;top:-40px;font:700 18px ui-monospace,Consolas,monospace;color:#35c9d8;opacity:0;white-space:pre;line-height:1.1;text-shadow:0 0 8px #35c9d8;animation:fall var(--t,7s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes fall{0%{opacity:0;transform:translateY(0)}10%{opacity:.8}100%{opacity:0;transform:translateY(780px)}}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400}
+.sc.on .draw{animation:dash 3s ease forwards;animation-delay:var(--d,1.5s)}
+@keyframes dash{to{stroke-dashoffset:0}}
+.hop{animation:hop 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.rot{transform-box:fill-box;transform-origin:center;animation:rot .12s linear infinite alternate}
+@keyframes rot{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
+.wave{animation:sig 2.2s ease-out infinite;animation-delay:var(--d,0s);opacity:0}
+@keyframes sig{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
+/* scene 5 cards */
+.cards{position:absolute;left:0;right:0;top:150px;display:flex;gap:44px;justify-content:center;padding:0 70px}
+.card{width:520px;padding:26px 28px 24px;border:4px solid #0b0814;border-radius:16px;background:linear-gradient(#2a2543,#1c1930);box-shadow:inset 0 0 0 3px #3a3556,0 8px 0 #0b0814,0 20px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(40px) scale(.96)}
+.sc.on .card{animation:rise 1s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:var(--d,1s)}
+.card .tag{display:inline-block;padding:4px 14px;border:3px solid #0b0814;border-radius:8px;background:#ff7a2f;color:#2b1300;font-size:22px}
+.card h3{margin:14px 0 8px;font-size:42px;color:#ffb83d;text-shadow:0 3px 0 #0b0814}
+.card p{font-size:23px;line-height:1.4;color:#d0c9e6}
+.card ul{margin-top:12px;list-style:none;font-size:22px;color:#f4efe2}
+.card li{padding:5px 0;border-bottom:2px solid #0b0814}
+.card li b{color:#35c9d8}
+.card .time{position:absolute;top:22px;right:26px;font-size:26px;color:#f4efe2}
+.card{position:relative}
+.bonus{position:absolute;left:0;right:0;bottom:70px;text-align:center;opacity:0}
+.sc.on .bonus{animation:rise 1s ease forwards;animation-delay:6s}
+.bonus span{display:inline-block;padding:10px 30px;border:4px solid #0b0814;border-radius:12px;background:linear-gradient(#ffd36b,#ffa51f);color:#2b1300;font-size:34px;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 #b46a00,0 5px 0 3px #0b0814}
+/* scene 6 */
+#s6 .logo{position:absolute;left:0;right:0;top:300px;text-align:center}
+#s6 h1{font-size:132px;line-height:1;color:#ffb83d;text-shadow:0 6px 0 #0b0814,0 0 50px rgba(255,122,47,.6);white-space:nowrap}
+#s6 h1 span{display:inline-block;opacity:0;transform:translateY(40px) scale(1.3)}
+#s6.on h1 span{animation:letter .7s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(1.2s + var(--i)*.09s)}
+@keyframes letter{to{opacity:1;transform:none}}
+#s6 .tag{margin-top:14px;font-size:34px;font-weight:700;color:#e8e1ff;opacity:0;text-shadow:0 3px 0 #000}
+#s6.on .tag{animation:rise 1s ease forwards;animation-delay:2.6s}
+#s6 .ctas{margin-top:30px;display:flex;gap:18px;justify-content:center;opacity:0;pointer-events:none}
+#s6.on .ctas{animation:rise 1s ease forwards;animation-delay:4s;pointer-events:auto}
+.btn{font:400 26px/1 Impact,"Arial Black",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;padding:16px 30px 14px;border:4px solid #0b0814;border-radius:12px;background:#ffb83d;color:#2b1300;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 6px 0 #b46a00,0 6px 0 3px #0b0814;display:inline-block}
+.btn.alt{background:#3a2f5c;color:#f4efe2;box-shadow:inset 0 3px 0 rgba(255,255,255,.12),0 6px 0 #1d1632,0 6px 0 3px #0b0814}
+.btn:active{transform:translateY(4px)}
+/* chrome */
+#start{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(700px 400px at 50% 55%,#2a1f55,#07060d 70%);text-align:center}
+#start h2{font-size:84px;color:#ffb83d;text-shadow:0 5px 0 #0b0814}
+#start p{font-size:24px;color:#d0c9e6}
+#ui{position:absolute;right:18px;top:14px;z-index:15;display:flex;gap:8px}
+#ui button{font:700 15px "Trebuchet MS",sans-serif;padding:8px 12px;border:3px solid #0b0814;border-radius:8px;background:#3a2f5c;color:#f4efe2;cursor:pointer;opacity:.75}
+#ui button:hover{opacity:1}
+#prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:linear-gradient(90deg,#35c9d8,#ffb83d);z-index:15}
+.hide{display:none!important}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(0,0,0,.65);z-index:10}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gO" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a2f"/><stop offset=".55" stop-color="#ffb35c"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+    <linearGradient id="gP" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6d5dfc"/><stop offset=".6" stop-color="#8b7dff"/><stop offset="1" stop-color="#c4b8ff"/></linearGradient>
+    <radialGradient id="gG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb35c" stop-opacity=".85"/><stop offset=".4" stop-color="#ff9f43" stop-opacity=".3"/><stop offset="1" stop-color="#ff9f43" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gV" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8b7dff" stop-opacity=".7"/><stop offset="1" stop-color="#8b7dff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gM" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05040b"/><stop offset=".7" stop-color="#151a2e"/><stop offset="1" stop-color="#2a1f55"/></linearGradient>
+    <linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050812"/><stop offset=".75" stop-color="#1a1f45"/><stop offset="1" stop-color="#34295f"/></linearGradient>
+    <!-- flame: origin at base-centre, ~72 tall -->
+    <g id="flameO"><path d="M0 -72 C16 -46 26 -30 26 -14 C26 4 14 14 0 14 C-14 14 -26 4 -26 -14 C-26 -28 -17 -36 -10 -52 C-5 -44 -2 -40 3 -38 C0 -52 -2 -62 0 -72 Z" fill="url(#gO)"/><path d="M0 -34 C8 -22 12 -16 12 -8 C12 0 7 5 0 5 C-7 5 -12 0 -12 -8 C-12 -16 -7 -22 0 -34 Z" fill="#fff6cf" opacity=".9"/></g>
+    <g id="flameP"><path d="M0 -72 C16 -46 26 -30 26 -14 C26 4 14 14 0 14 C-14 14 -26 4 -26 -14 C-26 -28 -17 -36 -10 -52 C-5 -44 -2 -40 3 -38 C0 -52 -2 -62 0 -72 Z" fill="url(#gP)"/><path d="M0 -34 C8 -22 12 -16 12 -8 C12 0 7 5 0 5 C-7 5 -12 0 -12 -8 C-12 -16 -7 -22 0 -34 Z" fill="#ffb35c"/></g>
+  </defs>
+</svg>
+
+<div id="stage">
+
+  <!-- SCENE 1: darkness -->
+  <section class="sc" id="s1">
+    <svg class="art" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="url(#gS)"/><g class="stars"></g></svg>
+    <div class="cap"><span class="l big" style="--d:1s">Before fire,</span><span class="l big pu" style="--d:2.6s">the night belonged to the dark.</span></div>
+  </section>
+
+  <!-- SCENE 2: fire kept us alive -->
+  <section class="sc" id="s2">
+    <svg class="art" viewBox="0 0 1280 720">
+      <rect width="1280" height="720" fill="url(#gS)"/><g class="stars"></g>
+      <circle cx="1010" cy="170" r="150" fill="url(#gM)"/><circle cx="1010" cy="170" r="68" fill="#f2efe4"/><circle cx="990" cy="152" r="12" fill="#d8d3c4"/><circle cx="1032" cy="190" r="9" fill="#d8d3c4"/><circle cx="1022" cy="140" r="6" fill="#d8d3c4"/>
+      <path d="M0 520 Q250 470 520 510 T1040 500 T1280 520 V720 H0Z" fill="#141730"/>
+      <g fill="#0c0f22"><path d="M90 520 l-42 -110 l-30 0 l60 -120 l60 120 l-30 0 z" transform="translate(0 10)"/><path d="M230 530 l-34 -90 l-24 0 l50 -100 l50 100 l-24 0 z"/><path d="M1130 520 l-44 -120 l-30 0 l64 -130 l64 130 l-30 0 z"/><path d="M1240 530 l-36 -90 l-24 0 l54 -110 l54 110 l-24 0 z"/><path d="M60 530 l-30 -80 l-20 0 l44 -90 l44 90 l-20 0 z"/></g>
+      <path d="M0 590 Q300 555 640 585 T1280 580 V720 H0Z" fill="#0b0d14"/>
+      <!-- fire glow on ground -->
+      <ellipse class="glow" cx="470" cy="560" rx="330" ry="120" fill="url(#gG)"/>
+      <!-- caveman -->
+      <g transform="translate(0 0)">
+        <rect x="408" y="520" width="15" height="48" rx="6" fill="#c68e6b"/><rect x="432" y="520" width="15" height="48" rx="6" fill="#c68e6b"/>
+        <rect x="402" y="564" width="24" height="9" rx="4" fill="#5a3d22"/><rect x="430" y="564" width="24" height="9" rx="4" fill="#5a3d22"/>
+        <path d="M388 448 Q424 432 462 448 L472 532 l-9 -12 l-9 14 l-9 -12 l-9 14 l-9 -12 l-9 14 l-9 -12 l-9 14 l-9 -12 l-8 12 Z" fill="#8a5a2b"/>
+        <path d="M388 448 Q424 432 462 448 L458 462 Q424 450 392 462 Z" fill="#a87238"/>
+        <path d="M404 470 l8 14 M430 466 l6 16 M448 478 l-4 14 M414 500 l6 12" stroke="#5a3d22" stroke-width="3" stroke-linecap="round"/>
+        <path d="M392 458 L368 500" stroke="#c68e6b" stroke-width="13" stroke-linecap="round"/>
+        <circle cx="425" cy="416" r="25" fill="#c68e6b"/>
+        <path d="M400 410 Q404 382 428 384 Q452 384 452 412 Q438 398 425 400 Q412 400 400 410Z" fill="#3a2514"/><path d="M406 428 Q425 454 446 428 Q440 446 425 448 Q412 446 406 428Z" fill="#3a2514"/>
+        <circle cx="436" cy="414" r="3" fill="#1b1020"/><path d="M426 406 l16 -4" stroke="#3a2514" stroke-width="4" stroke-linecap="round"/>
+        <path d="M456 456 L508 428" stroke="#c68e6b" stroke-width="13" stroke-linecap="round"/>
+        <g class="sway"><path d="M508 430 L528 352" stroke="#5a3d22" stroke-width="9" stroke-linecap="round"/>
+          <ellipse cx="530" cy="344" rx="70" ry="70" fill="url(#gG)" class="glow"/>
+          <g transform="translate(530 366) scale(.9)"><g class="fl"><use href="#flameO"/></g></g></g>
+      </g>
+      <!-- wolf -->
+      <g class="lunge">
+        <ellipse cx="900" cy="530" rx="105" ry="46" fill="#4b4f66"/>
+        <path d="M810 508 Q790 470 760 478 L748 458 L772 462 L784 442 L806 478 Q838 490 850 512Z" fill="#4b4f66"/>
+        <g class="snarl"><path d="M758 486 L700 506 L706 524 L768 520 Z" fill="#555a74"/>
+        <path d="M708 522 l7 12 l7 -11 l7 11 l7 -10 l7 10 l7 -9" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>
+        <path d="M700 506 L682 512 L688 522 L704 520Z" fill="#23263a"/>
+        <circle class="eye" cx="770" cy="480" r="8" fill="#ffd34d"/><circle class="eye" cx="770" cy="480" r="20" fill="#ffd34d" opacity=".35"/>
+        <rect x="830" y="556" width="16" height="48" rx="7" fill="#3c4058"/><rect x="866" y="560" width="16" height="44" rx="7" fill="#3c4058"/><rect x="940" y="556" width="16" height="48" rx="7" fill="#3c4058"/><rect x="974" y="560" width="16" height="44" rx="7" fill="#3c4058"/>
+        <path d="M1000 520 Q1060 480 1052 440 Q1040 486 996 500Z" fill="#4b4f66"/>
+        <path d="M846 500 l-6 -16 l14 10 l4 -18 l10 16 l8 -14 l2 18" fill="none" stroke="#5f647f" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div class="cap bot"><span class="l big gold" style="--d:1s">Fire kept us alive.</span></div>
+  </section>
+
+  <!-- SCENE 3: Prometheus steals the spark -->
+  <section class="sc" id="s3">
+    <svg class="art" viewBox="0 0 1280 720">
+      <rect width="1280" height="720" fill="url(#gS)"/><g class="stars"></g>
+      <circle cx="260" cy="150" r="190" fill="url(#gG)" class="glow" opacity=".6"/>
+      <!-- cliff -->
+      <path d="M0 720 V330 Q60 300 150 306 Q250 312 310 360 L340 420 Q420 470 520 520 Q760 580 1280 596 V720Z" fill="#0f1126"/>
+      <path d="M0 720 V420 Q120 400 220 440 Q300 480 380 520 Q640 610 1280 640 V720Z" fill="#0a0b16"/>
+      <!-- village glow -->
+      <ellipse class="glow" cx="990" cy="600" rx="330" ry="110" fill="url(#gG)"/>
+      <ellipse class="glow" cx="990" cy="560" rx="260" ry="200" fill="url(#gV)" opacity=".5"/>
+      <!-- Prometheus -->
+      <g transform="translate(205 306)">
+        <path d="M-52 0 Q-60 -70 -34 -128 L34 -128 Q60 -70 52 0 Z" fill="#5b4bd6"/><path d="M-52 0 Q-60 -70 -34 -128 L-8 -128 Q-24 -70 -20 0Z" fill="#4636b0"/>
+        <path d="M-34 -128 L34 -128 L22 -112 L-22 -112Z" fill="#7a6af0"/>
+        <circle cx="0" cy="-152" r="26" fill="#e6bf9d"/>
+        <path d="M-24 -150 Q-30 -112 -6 -96 Q0 -88 6 -96 Q30 -112 24 -150 Q10 -136 0 -138 Q-10 -136 -24 -150Z" fill="#f4f0ea"/>
+        <path d="M-26 -160 Q-20 -184 0 -184 Q22 -184 26 -160 Q10 -172 0 -172 Q-12 -172 -26 -160Z" fill="#f4f0ea"/>
+        <circle cx="-9" cy="-155" r="3" fill="#1b1020"/><circle cx="9" cy="-155" r="3" fill="#1b1020"/>
+        <path d="M30 -118 L88 -196" stroke="#e6bf9d" stroke-width="15" stroke-linecap="round"/>
+        <path d="M-30 -112 L-64 -64" stroke="#e6bf9d" stroke-width="14" stroke-linecap="round"/>
+        <g class="sway"><path d="M88 -196 L120 -236" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="122" cy="-248" r="62" fill="url(#gG)" class="glow"/>
+          <g transform="translate(122 -232) scale(.8)"><g class="fl"><use href="#flameO"/></g></g></g>
+      </g>
+      <!-- flying sparks -->
+      <g id="sparks"></g>
+      <!-- village: bonfire + people -->
+      <g transform="translate(990 598)">
+        <g class="pop" style="--d:3.2s"><path d="M-46 0 l92 -14 M-46 -14 l92 14" stroke="#5a3d22" stroke-width="12" stroke-linecap="round"/>
+          <g transform="translate(0 -6) scale(1.45)"><g class="fl"><use href="#flameP"/></g></g></g>
+      </g>
+      <g id="folk"></g>
+    </svg>
+    <div class="cap top"><span class="l gold" style="--d:.8s">Prometheus carried a spark to humankind.</span></div>
+    <div class="cap bot"><span class="l pu" style="--d:4.6s">And the night was never the same.</span></div>
+  </section>
+
+  <!-- SCENE 4: fire -> data -->
+  <section class="sc" id="s4">
+    <svg class="art" viewBox="0 0 1280 720">
+      <rect width="1280" height="720" fill="url(#gC)"/><g class="stars"></g>
+      <g id="bars"></g>
+      <polyline class="draw" style="--d:2.4s" fill="none" stroke="#ffb83d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="120,470 260,430 380,452 520,360 660,380 800,280 940,300 1080,190 1180,170"/>
+      <g id="nodes"></g>
+      <g id="city"></g>
+      <!-- satellite -->
+      <g transform="translate(1090 130)"><g class="hop"><rect x="-40" y="-6" width="26" height="14" fill="#6d5dfc" stroke="#c4b8ff" stroke-width="2"/><rect x="14" y="-6" width="26" height="14" fill="#6d5dfc" stroke="#c4b8ff" stroke-width="2"/><rect x="-12" y="-12" width="24" height="26" rx="4" fill="#d0c9e6"/><circle cx="0" cy="22" r="5" fill="#35c9d8"/></g>
+        <g fill="none" stroke="#35c9d8" stroke-width="3"><circle class="wave" cx="0" cy="26" r="40" style="--d:0s;transform-origin:0 26px"/><circle class="wave" cx="0" cy="26" r="40" style="--d:.8s;transform-origin:0 26px"/><circle class="wave" cx="0" cy="26" r="40" style="--d:1.6s;transform-origin:0 26px"/></g></g>
+      <!-- drone -->
+      <g transform="translate(260 150)"><g class="hop" style="--d:.5s"><rect x="-22" y="-8" width="44" height="16" rx="6" fill="#d0c9e6"/><path d="M-22 -4 L-48 -16 M22 -4 L48 -16" stroke="#8d86a6" stroke-width="4"/><ellipse class="rot" cx="-48" cy="-20" rx="20" ry="3" fill="#c4b8ff"/><ellipse class="rot" cx="48" cy="-20" rx="20" ry="3" fill="#c4b8ff"/><circle cx="0" cy="10" r="4" fill="#ff6b6b"/></g></g>
+    </svg>
+    <div class="cap top"><span class="l gold" style="--d:.6s">Fire became knowledge.</span><span class="l cy" style="--d:2.8s">Knowledge became data.</span><span class="l" style="--d:5s">And data became <b class="gold">power.</b></span></div>
+  </section>
+
+  <!-- SCENE 5: the challenge -->
+  <section class="sc" id="s5">
+    <svg class="art" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="url(#gS)"/><g class="stars"></g><ellipse class="glow" cx="640" cy="760" rx="700" ry="200" fill="url(#gG)" opacity=".6"/></svg>
+    <div class="cap top"><span class="l big gold" style="--d:.4s">Your challenge</span></div>
+    <div class="cards">
+      <div class="card" style="--d:1.4s"><span class="tag imp">Round 1</span><span class="time imp">30:00</span><h3 class="imp">Build the data</h3><p>Name Marvel heroes, one per row:</p>
+        <ul><li><b>Name</b> &middot; <b>Power</b> &middot; <b>Villain</b></li><li><b>Strength</b> &middot; <b>Weakness</b></li><li><b>Hero / Heroine</b> &middot; <b>Origin story</b></li></ul></div>
+      <div class="card" style="--d:3.4s"><span class="tag imp" style="background:#35c9d8">Round 2</span><span class="time imp">30:00</span><h3 class="imp">Clean the data</h3><p>The data turns messy. Fix it:</p>
+        <ul><li>Typos &amp; stray punctuation</li><li>Spacing &amp; capital letters</li><li>Remove duplicate rows</li></ul></div>
+    </div>
+    <div class="bonus"><span class="imp">Reach 30 valid rows &middot; earn the +10 bonus</span></div>
+  </section>
+
+  <!-- SCENE 6: title -->
+  <section class="sc" id="s6">
+    <svg class="art" viewBox="0 0 1280 720">
+      <rect width="1280" height="720" fill="url(#gS)"/><g class="stars"></g>
+      <ellipse class="glow" cx="640" cy="230" rx="520" ry="260" fill="url(#gG)"/><ellipse class="glow" cx="640" cy="250" rx="380" ry="260" fill="url(#gV)" opacity=".6"/>
+      <path d="M0 640 Q300 600 640 632 T1280 624 V720 H0Z" fill="#141730"/><path d="M0 690 Q300 660 640 684 T1280 676 V720 H0Z" fill="#0b0d14"/>
+      <g transform="translate(640 270)"><g transform="scale(2.6)"><g class="fl"><use href="#flameP"/></g></g></g>
+      <g transform="translate(640 300)"><g transform="scale(1.5)"><g class="fl" style="animation-duration:.4s"><use href="#flameO"/></g></g></g>
+    </svg>
+    <div class="logo"><h1 class="imp" id="title"></h1><div class="tag">Carry the fire. Start the challenge.</div>
+      <div class="ctas"><a class="btn" href="index.html" id="enter">Enter the game</a><button class="btn alt" id="again2" type="button">Replay intro</button></div></div>
+  </section>
+
+  <div class="vig"></div>
+  <div id="prog"></div>
+  <div id="ui" class="hide"><button id="mute" type="button">Sound: on</button><button id="full" type="button">Full screen</button></div>
+
+  <div id="start">
+    <h2 class="imp">Prometheus</h2>
+    <p>Event intro &middot; about 55 seconds &middot; best with sound on</p>
+    <button class="btn" id="play" type="button">&#9654; Play intro</button>
+    <p style="font-size:16px;opacity:.7">Tip: press F11 for full screen, then screen-record to make an MP4.</p>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const stage=$("stage");
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform="translate(-50%,-50%) scale("+s+")"}
+addEventListener("resize",fit);fit();
+
+/* ---------- generated art ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+document.querySelectorAll(".stars").forEach(g=>{for(let i=0;i<90;i++){const c=el("circle",{cx:rnd()*1280,cy:rnd()*430,r:rnd()*1.6+.5,fill:"#fff",class:"tw"},g);c.style.setProperty("--d",(rnd()*3)+"s")}});
+function embers(sc,n,col){const d=document.createElement("div");d.style.cssText="position:absolute;inset:0;overflow:hidden;pointer-events:none";for(let i=0;i<n;i++){const e=document.createElement("i");e.className="em";e.style.left=(rnd()*100)+"%";e.style.setProperty("--d",(rnd()*-8)+"s");e.style.setProperty("--t",(5+rnd()*5)+"s");e.style.setProperty("--dx",(rnd()*160-80)+"px");if(col)e.style.background=col;d.appendChild(e)}$(sc).appendChild(d)}
+embers("s2",26);embers("s3",18);embers("s6",50);
+// scene 3 sparks + folk
+const sp=$("sparks");for(let i=0;i<14;i++){const c=el("circle",{cx:330,cy:78+rnd()*20,r:3+rnd()*3,fill:i%3?"#ffb35c":"#c4b8ff",class:"spark"},sp);c.style.setProperty("--d",(1.4+i*.22)+"s");c.style.setProperty("--dx",(560+rnd()*90)+"px");c.style.setProperty("--dy",(430+rnd()*80)+"px")}
+function person(g,x,y,sc,col,cheer,d,torch){const p=el("g",{transform:`translate(${x} ${y}) scale(${sc})`},g),a=el("g",{class:"pop"},p);a.style.setProperty("--d",d+"s");const m=el("g",{class:cheer?"jump":"bob"},a);m.style.setProperty("--d",(rnd()*1.5)+"s");
+  el("rect",{x:-6,y:-26,width:12,height:26,rx:4,fill:col},m);el("circle",{cx:0,cy:-33,r:7,fill:"#e0b48f"},m);
+  if(cheer){el("path",{d:"M-6 -22 L-16 -42 M6 -22 L16 -42",stroke:"#e0b48f","stroke-width":4,"stroke-linecap":"round"},m)}
+  else{el("path",{d:"M6 -22 L16 -38",stroke:"#e0b48f","stroke-width":4,"stroke-linecap":"round"},m);
+    if(torch){el("path",{d:"M16 -38 L18 -52",stroke:"#5a3d22","stroke-width":3},m);const f0=el("g",{transform:"translate(18 -50) scale(.22)"},m),f=el("g",{class:"fl"},f0);el("use",{href:"#flameO"},f)}}}
+const folk=$("folk"),cols=["#5b4bd6","#d96b3c","#3d9a8b","#b0507a","#6d7bd9"];
+const pos=[[880,628,1.5],[920,640,1.7],[1060,636,1.6],[1100,626,1.4],[840,616,1.3],[1140,616,1.2],[960,650,1.9],[1020,652,1.9],[800,606,1.1],[1180,604,1.0]];
+pos.forEach((q,i)=>person(folk,q[0],q[1],q[2],cols[i%5],i===6||i===7||i===3,3.8+i*.18,i%2===0));
+// scene 4: bars + city + nodes + binary
+const bars=$("bars");for(let i=0;i<14;i++){const h=90+rnd()*260+i*14,x=90+i*80;const r=el("rect",{x,y:520-h,width:46,height:h,rx:6,fill:i%2?"#35c9d8":"#6d5dfc",opacity:".42",class:"bar4"},bars);r.style.setProperty("--d",(1+i*.12)+"s")}
+const city=$("city");let cx=0;
+for(let i=0;i<22;i++){const w=44+rnd()*40,h=90+rnd()*190;const g=el("g",{},city);el("rect",{x:cx,y:720-h,width:w,height:h,fill:"#0a0c1c",stroke:"#25295a","stroke-width":2},g);
+  for(let wy=720-h+10;wy<700;wy+=16)for(let wx=cx+7;wx<cx+w-8;wx+=12)if(rnd()>.45){const win=el("rect",{x:wx,y:wy,width:6,height:8,fill:rnd()>.5?"#ffd36b":"#8bdcf0",class:"win"},g);win.style.setProperty("--d",(rnd()*3)+"s")}
+  cx+=w+rnd()*6}
+const nodes=$("nodes"),np=[[200,250],[330,310],[470,230],[600,300],[740,200],[880,270],[1010,190]];
+np.forEach((a,i)=>{if(i){el("line",{x1:np[i-1][0],y1:np[i-1][1],x2:a[0],y2:a[1],stroke:"#35c9d8","stroke-width":2,opacity:.6},nodes)}});
+np.forEach((a,i)=>{const c=el("circle",{cx:a[0],cy:a[1],r:9,fill:"#35c9d8",class:"tw"},nodes);c.style.setProperty("--d",(i*.4)+"s")});
+for(let i=0;i<16;i++){const b=document.createElement("div");b.className="bin";b.style.left=(40+i*78+rnd()*30)+"px";b.style.setProperty("--d",(rnd()*-7)+"s");b.style.setProperty("--t",(6+rnd()*4)+"s");let t="";for(let k=0;k<7;k++)t+=(rnd()>.5?1:0)+"\n";b.textContent=t;$("s4").appendChild(b)}
+// title letters
+"PROMETHEUS".split("").forEach((ch,i)=>{const s=document.createElement("span");s.textContent=ch;s.style.setProperty("--i",i);$("title").appendChild(s)});
+
+/* ---------- music (synthesized, no files) ---------- */
+let ac=null,master=null,muted=false;
+const N=(n)=>440*Math.pow(2,(n-69)/12);
+function musicOn(t0){
+  master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+  master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(.8,t0+3);master.gain.setValueAtTime(.8,t0+51);master.gain.linearRampToValueAtTime(0,t0+57);
+  const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;lp.connect(master);
+  const rev=ac.createDelay(1);rev.delayTime.value=.32;const fb=ac.createGain();fb.gain.value=.38;rev.connect(fb);fb.connect(rev);lp.connect(rev);rev.connect(master);
+  function tone(type,f,t,dur,vol,out,att,rel){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+Math.max(att,dur-rel));g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);g.connect(out||lp);o.start(t);o.stop(t+dur+.05)}
+  const prog=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]; // Am F C G
+  for(let i=0;i<13;i++){
+    const t=t0+i*4,ch=i===12?[48,52,55]:prog[i%4],last=i===12;
+    ch.forEach(n=>{tone("triangle",N(n+12),t,last?7:4.4,.07,lp,1.2,1.6);tone("sawtooth",N(n),t,last?7:4.4,.025,lp,1.4,1.6)});
+    tone("sine",N(ch[0]-12),t,last?7:4,.22,master,.2,1.2);
+    if(i>=2&&!last){for(let k=0;k<8;k++){const n=ch[k%3]+12+(k%4===3?12:0);tone("sine",N(n),t+k*.5,.7,.06,lp,.01,.6)}}
+  }
+  // drums
+  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+.5)}
+  function tom(t,f,v){const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.3);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+.55)}
+  function hat(t,v){const s=ac.createBufferSource();s.buffer=nb;const f=ac.createBiquadFilter();f.type="highpass";f.frequency.value=7000;const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(f);f.connect(g);g.connect(master);s.start(t,0,.08)}
+  function swell(t,dur,vol){const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(6000,t+dur);const g=ac.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.1);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.2)}
+  [6,14,22,32,42].forEach(x=>{kick(t0+x,.9);tom(t0+x,90,.7)});          // scene hits
+  for(let t=14;t<22;t+=2)tom(t0+t,70,.35),tom(t0+t+1,60,.3);            // soft war drums
+  for(let t=22;t<42;t+=1){kick(t0+t,.55);hat(t0+t+.5,.12);if(t>=32)hat(t0+t+.25,.08),hat(t0+t+.75,.08)}
+  swell(t0+38.5,3.5,.28);swell(t0+0,1,.01);
+  kick(t0+42,1);tom(t0+42,60,.9);hat(t0+42,.2);
+  [42,42.25,42.5].forEach((x,i)=>tom(t0+x,110-i*10,.4));
+}
+function setMute(m){muted=m;$("mute").textContent="Sound: "+(m?"off":"on");if(master)master.gain.setTargetAtTime(m?0:.8,ac.currentTime,.08)}
+
+/* ---------- timeline ---------- */
+const DUR=55;
+const cues=[
+ [0,"s1",1],[6.4,"s2",1],[7.2,"s1",0],
+ [14.4,"s3",1],[15.2,"s2",0],
+ [22.4,"s4",1],[23.2,"s3",0],
+ [32.4,"s5",1],[33.2,"s4",0],
+ [42.2,"s6",1],[43,"s5",0]
+];
+let t0=0,raf=0,applied=0,playing=false,offset=0;
+function reset(){cues.forEach(c=>$(c[1]).classList.remove("on"));applied=0;$("prog").style.width="0"}
+function frame(){
+  const t=(performance.now()-t0)/1000+offset;
+  while(applied<cues.length&&cues[applied][0]<=t){const c=cues[applied++];$(c[1]).classList.toggle("on",!!c[2])}
+  $("prog").style.width=Math.min(100,t/DUR*100)+"%";
+  if(t<DUR+10)raf=requestAnimationFrame(frame);
+}
+function play(startAt,withSound){
+  cancelAnimationFrame(raf);reset();offset=startAt||0;
+  $("start").classList.add("hide");$("ui").classList.remove("hide");
+  if(withSound!==false){try{if(ac)ac.close();ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();musicOn(ac.currentTime+.15-offset);if(muted)master.gain.value=0}catch(e){}}
+  t0=performance.now()+150;playing=true;raf=requestAnimationFrame(frame);
+}
+$("play").onclick=()=>play(0,true);
+$("again2").onclick=()=>play(0,true);
+$("mute").onclick=()=>setMute(!muted);
+$("full").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+addEventListener("keydown",e=>{if(e.key==="m"||e.key==="M")setMute(!muted);if(e.key==="r"||e.key==="R")play(0,true)});
+// testing helper: prometheus-intro.html?t=30 jumps to a time (no sound)
+const q=new URLSearchParams(location.search).get("t");if(q!==null)play(+q,false);
+</script>
+</body>
+</html>
